@@ -1,0 +1,51 @@
+name: ipa
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    name: Unsigned iPhone build
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: xcodebuild -version
+      - run: brew install xcodegen
+      - name: Generate the Xcode project
+        working-directory: ios/PhoneBox
+        run: xcodegen generate
+      - name: Build for iPhone, unsigned
+        working-directory: ios/PhoneBox
+        run: |
+          xcodebuild \
+            -project PhoneBox.xcodeproj \
+            -scheme PhoneBox \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+      - name: Check and package
+        working-directory: ios/PhoneBox
+        run: |
+          set -eu
+          app="build/Build/Products/Release-iphoneos/PhoneBox.app"
+          test -f "$app/Info.plist"
+          test -f "$app/PanelShim.js"
+          test -f "$app/www/index.html"
+          test -f "$app/www/widgets/controls.js"
+          grep -q 'spotify-library' "$app/www/widgets/controls.js"
+          lipo -archs "$app/PhoneBox" | grep -qw arm64
+          mkdir Payload
+          ditto "$app" Payload/PhoneBox.app
+          zip -qry PhoneBox.ipa Payload
+          unzip -tq PhoneBox.ipa
+          ls -lh PhoneBox.ipa
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PhoneBox-ipa
+          path: ios/PhoneBox/PhoneBox.ipa
+          if-no-files-found: error
