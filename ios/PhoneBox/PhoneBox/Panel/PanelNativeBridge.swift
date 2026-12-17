@@ -8,6 +8,7 @@ final class PanelNativeBridge: NSObject, WKScriptMessageHandlerWithReply {
     private let bridgeKey: String
     private let computerIDs: Set<String>
     private let onSelect: @MainActor (String) -> Void
+    let dictation = PanelDictation()
 
     init(
         bridgeKey: String,
@@ -51,6 +52,24 @@ final class PanelNativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             let strength = (body["strength"] as? NSNumber)?.doubleValue ?? 100
             DispatchQueue.main.async {
                 PanelHaptics.shared.buzz(pattern, strength: strength)
+                replyHandler(["ok": true], nil)
+            }
+            return
+        case "listen":
+            guard let id = (body["id"] as? NSNumber)?.intValue, id > 0 else { break }
+            // a BCP 47 tag, as in the Android app
+            let language = String((body["language"] as? String ?? "").prefix(20).filter { $0.isLetter || $0.isNumber || $0 == "-" })
+            let offline = body["offline"] as? Bool ?? false
+            DispatchQueue.main.async { [dictation] in
+                dictation.start(id: id, language: language, offline: offline)
+                replyHandler(["ok": true], nil)
+            }
+            return
+        case "stopListening", "cancelListening":
+            guard let id = (body["id"] as? NSNumber)?.intValue, id > 0 else { break }
+            let keepsText = body["method"] as? String == "stopListening"
+            DispatchQueue.main.async { [dictation] in
+                if keepsText { dictation.stop(id) } else { dictation.cancel(id) }
                 replyHandler(["ok": true], nil)
             }
             return

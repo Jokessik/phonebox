@@ -81,6 +81,7 @@ struct PanelView: UIViewRepresentable {
             // Android.battery() answers synchronously from the shim's state, so native code keeps it current. Started
             // before the shim is built, which reads the first level.
             battery.start { [weak self] in self?.pushBattery() }
+            nativeBridge.dictation.send = { [weak self] kind, text, id in self?.pushSpeech(kind, text, id) }
 
             let controller = configuration.userContentController
             let shim = Self.panelShim(bridgeKey: bridgeKey, computers: pairedComputers)
@@ -122,6 +123,8 @@ struct PanelView: UIViewRepresentable {
             if let resumeObserver { NotificationCenter.default.removeObserver(resumeObserver) }
             resumeObserver = nil
             battery.stop()
+            nativeBridge.dictation.send = nil
+            nativeBridge.dictation.cancel(0)
             usb.stop()
             client.invalidate()
             webView?.stopLoading()
@@ -171,6 +174,13 @@ struct PanelView: UIViewRepresentable {
             webView?.evaluateJavaScript(
                 "if (window.__phoneboxBridgeState) window.__phoneboxBridgeState.battery = \(PhoneBattery.json());"
             )
+        }
+
+        /// The panel's name for speech events is Android's (widgets/dictation-session.js).
+        private func pushSpeech(_ kind: String, _ text: String, _ id: Int) {
+            guard let data = try? JSONSerialization.data(withJSONObject: [kind, text, id] as [Any]),
+                  let values = String(data: data, encoding: .utf8) else { return }
+            webView?.evaluateJavaScript("if (window.onAndroidSpeech) window.onAndroidSpeech.apply(null, \(values));")
         }
 
         // A reload (the agent's "reload" event) runs the document-start shim again, with the level from when the

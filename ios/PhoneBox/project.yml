@@ -50,6 +50,8 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         NSCameraUsageDescription: PhoneBox scans the pairing QR code that your desktop agent shows.
+        NSMicrophoneUsageDescription: PhoneBox listens while you dictate an answer.
+        NSSpeechRecognitionUsageDescription: PhoneBox turns what you dictate into text.
         NSLocalNetworkUsageDescription: PhoneBox connects to your paired computer on the local network or Tailscale.
         ITSAppUsesNonExemptEncryption: false
     settings:

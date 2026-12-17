@@ -112,6 +112,8 @@
     });
   }
 
+  var speechSession = 0;
+
   if (window.__phoneboxIOS === true && typeof window.Android === 'undefined') {
     window.Android = {
       pcs: function (key) { return bridgeAllowed(key) ? JSON.stringify(bridgeState.pcs || []) : '[]'; },
@@ -127,6 +129,16 @@
       buzzAtStrength: function (key, pattern, strength) {
         if (bridgeAllowed(key)) nativeMessage('buzz', { pattern: String(pattern), strength: Number(strength) || 100 });
       },
+      // Speech to text by PanelDictation.swift: listen() returns the session's id, the results come to onAndroidSpeech().
+      canListen: function (key) { return bridgeAllowed(key); },
+      listen: function (key, language, offline) {
+        if (!bridgeAllowed(key)) return 0;
+        speechSession += 1;
+        nativeMessage('listen', { id: speechSession, language: String(language || ''), offline: offline === true });
+        return speechSession;
+      },
+      stopListening: function (key, id) { if (bridgeAllowed(key)) nativeMessage('stopListening', { id: Number(id) || 0 }); },
+      cancelListening: function (key, id) { if (bridgeAllowed(key)) nativeMessage('cancelListening', { id: Number(id) || 0 }); },
       // Kept current by PhoneBattery.swift: level and plugged only (iOS has no temperature or charger type).
       battery: function (key) {
         return bridgeAllowed(key) && bridgeState.battery ? JSON.stringify(bridgeState.battery) : '{}';

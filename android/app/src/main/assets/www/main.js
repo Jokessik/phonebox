@@ -19,6 +19,7 @@ import './widgets/photos.js';
 import './widgets/controls.js';
 import './widgets/console.js';
 import './widgets/dictate.js';
+import { dictationErrors, dictationSessions } from './widgets/dictation-session.js';
 import './widgets/camera.js';
 import './widgets/spectrum.js';
 import './widgets/steam-library.js';
@@ -2147,6 +2148,7 @@ export function renderApproval() {
     box.hidden = true;
     approvalShown = null;
     detailExpanded = false;
+    resetAnswerDictation();
     stopAlwaysCountdown();
     return;
   }
@@ -2168,6 +2170,7 @@ export function renderApproval() {
     // The Send button and the typed draft belong to the previous question: this one starts clean.
     $('apAllow').disabled = $('apDeny').disabled = $('apAlways').disabled = $('apSkip').disabled = $('apCustomSend').disabled = submitting.has(a.id);
     $('apCustomText').value = '';
+    resetAnswerDictation();
     renderChoices(a);
     // Allow always saves for the whole project: give the thumb ten seconds (as configured) before
     // it can be pressed by accident. OpenCode saves a pattern, WorkBuddy a workspace + tool — each
@@ -2355,6 +2358,7 @@ setInterval(() => { if (!PREVIEW && !idle() && online !== false) loadApprovals()
 export async function decide(decision, value, label) {
   const a = approvals[0];
   if (!a || submitting.has(a.id)) return;
+  stopAnswerDictation();
   haptic();
   submitting.add(a.id);
   $('apAllow').disabled = $('apDeny').disabled = $('apAlways').disabled = $('apSkip').disabled = $('apCustomSend').disabled = true;
@@ -2504,6 +2508,76 @@ $('apDeny').addEventListener('click', () => decide('deny'));
 $('apSkip').addEventListener('click', () => decide('skip'));
 // Expanding the detail only re-renders with what the card already carries.
 $('apDetailToggle').addEventListener('click', () => { detailExpanded = !detailExpanded; haptic(); renderApproval(); });
+
+// ---- a spoken answer: the app's speech recognizer fills the answer field (the same bridge as the Dictation widget).
+// Nothing is sent by speaking: the words stay in the field until Send is tapped.
+let answerSession = 0;
+
+/** The phone's own languages, one tag per language ("en-US", "ru-DE"…); the button next to the microphone steps through them. */
+function answerLanguages() {
+  const seen = new Set();
+  return (Array.isArray(window.__phoneboxLanguages) ? window.__phoneboxLanguages : []).map(String)
+    .filter((tag) => { const lang = tag.split('-')[0].toLowerCase(); return lang && !seen.has(lang) && seen.add(lang); });
+}
+function answerLanguage() {
+  const all = answerLanguages(), kept = store.get('answerLanguage', '');
+  return all.includes(kept) ? kept : all[0] || '';
+}
+function paintAnswerDictation(key = 'w.dictate.tap') {
+  $('apCustom').classList.toggle('dictates', !!(bridge?.listen && bridge.canListen?.()));
+  $('apDictate').classList.toggle('on', answerSession > 0);
+  $('apDictateText').textContent = t(key);
+  $('apDictateLang').hidden = answerLanguages().length < 2;
+  $('apDictateLang').textContent = answerLanguage().split('-')[0].toUpperCase();
+}
+/** Closes the microphone and leaves what is in the field. */
+function stopAnswerDictation() {
+  if (!answerSession) return;
+  const id = answerSession;
+  answerSession = 0;
+  dictationSessions.delete(id);
+  bridge.cancelListening(id);
+  paintAnswerDictation();
+}
+function resetAnswerDictation() {
+  stopAnswerDictation();
+  $('apCustom').classList.remove('drafted');
+  paintAnswerDictation();
+}
+function onAnswerSpeech(kind, text, id) {
+  if (id !== answerSession) return;
+  if ((kind === 'partial' || kind === 'final') && text.trim()) {
+    $('apCustomText').value = text;
+    $('apCustom').classList.add('drafted');
+    $('apCustomText').scrollTop = $('apCustomText').scrollHeight;
+  }
+  if (kind !== 'final' && kind !== 'error') return;
+  answerSession = 0;
+  dictationSessions.delete(id);
+  if (kind === 'final' || text === 'cancelled') { paintAnswerDictation(); return; }
+  const why = dictationErrors[text] || 'w.dictate.noMatch';
+  paintAnswerDictation(why === 'w.dictate.noMatch' ? why : undefined);
+  // without a microphone or a recognizer the answer can still be typed
+  if (why !== 'w.dictate.noMatch') { $('apCustom').classList.add('drafted'); toast(t(why), 'warn'); }
+}
+$('apDictate').addEventListener('click', () => {
+  if ($('apCustomSend').disabled) return; // an answer on its way, or an expired card
+  haptic();
+  if (answerSession) { bridge.stopListening(answerSession); return; }
+  const id = bridge.listen(answerLanguage(), false) || 0;
+  if (!id) return;
+  answerSession = id;
+  dictationSessions.set(id, onAnswerSpeech);
+  paintAnswerDictation('w.dictate.listening');
+});
+$('apDictateLang').addEventListener('click', () => {
+  const all = answerLanguages();
+  if (!all.length) return;
+  haptic();
+  stopAnswerDictation();
+  store.set('answerLanguage', all[(all.indexOf(answerLanguage()) + 1) % all.length]);
+  paintAnswerDictation();
+});
 
 function sendCustomAnswer() {
   const v = $('apCustomText').value.trim();

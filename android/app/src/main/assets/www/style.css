@@ -2327,10 +2327,40 @@ body[data-theme="white"] .cpt-bar { background: var(--line); }
 .ap-opt:active { transform: scale(.98); }
 .ap-opt:disabled { opacity: .4; }
 .ap-custom { display: flex; gap: 8px; align-items: stretch; }
-.ap-custom input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; background: #06080b; border: 1px solid var(--line);
+.ap-custom textarea { box-sizing: border-box; resize: none; flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; background: #06080b; border: 1px solid var(--line);
   color: var(--text); font: inherit; font-size: 15px; -webkit-user-select: text; user-select: text; }
-.ap-custom input:focus { outline: none; border-color: rgba(34, 197, 94, .5); }
+.ap-custom textarea:focus { outline: none; border-color: rgba(34, 197, 94, .5); }
 .ap-custom .ap-btn { min-width: 0; padding: 12px 18px; font-size: 15px; }
+/* Where the app can listen, one button to speak the answer stands in for the field; the words then show in the field,
+   to read and correct before Send. */
+.ap-dictate-row { display: none; }
+.ap-custom.dictates { flex-wrap: wrap; }
+.ap-custom.dictates .ap-dictate-row { display: flex; gap: 8px; flex: 1 1 100%; }
+.ap-custom.dictates:not(.drafted) textarea, .ap-custom.dictates:not(.drafted) .ap-btn { display: none; }
+.ap-custom.dictates textarea { height: 76px; line-height: 1.35; }
+.ap-dictate { flex: 1; min-width: 0; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; border-radius: 14px;
+  background: rgba(217, 119, 87, .2); border: 1px solid rgba(217, 119, 87, .6); color: var(--text); font-size: 15px; font-weight: 700; }
+.ap-dictate .ico { flex: none; width: 20px; height: 20px; }
+.ap-dictate.on { background: #ef4444; border-color: #ef4444; color: #fff; }
+.ap-dictate-lang { flex: none; width: 50px; border-radius: 14px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 700; }
+.ap-dictate-lang[hidden] { display: none; }
+/* The request and the answers are two groups. Upright, or with the controls moved in Settings, the groups leave no trace
+   and everything stacks; on a wide screen the request is on the left and everything to tap is on the right. */
+.ap-main, .ap-side { display: contents; }
+@media (orientation: landscape) and (min-width: 600px) and (min-height: 301px) {
+  body:not(.controls-top):not(.controls-left):not(.controls-right) .ap-card { flex-direction: row; gap: 14px; }
+  body:not(.controls-top):not(.controls-left):not(.controls-right) .ap-main { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; min-height: 0; }
+  body:not(.controls-top):not(.controls-left):not(.controls-right) .ap-side { display: flex; flex-direction: column; gap: 8px; flex: none; width: 32%; min-width: 190px; max-width: 320px; min-height: 0; }
+  body:not(.controls-top):not(.controls-left):not(.controls-right) #approval.with-choices .ap-detail { flex: 1; max-height: none; }
+  body:not(.controls-top):not(.controls-left):not(.controls-right) .ap-custom:not([hidden]) { flex: none; flex-direction: column; flex-wrap: nowrap; }
+  body:not(.controls-top):not(.controls-left):not(.controls-right) .ap-custom.dictates .ap-dictate-row { flex: none; }
+  body:not(.controls-top):not(.controls-left):not(.controls-right) .ap-custom textarea { flex: none; width: 100%; }
+  body:not(.controls-top):not(.controls-left):not(.controls-right) .ap-opt { flex: none; }
+  body:not(.controls-top):not(.controls-left):not(.controls-right) .ap-foot { flex: 1; min-height: 0; flex-direction: column; align-items: stretch; gap: 8px; }
+  body:not(.controls-top):not(.controls-left):not(.controls-right) #approval.with-choices .ap-foot { flex: none; }
+  body:not(.controls-top):not(.controls-left):not(.controls-right) .ap-time { text-align: center; }
+  body:not(.controls-top):not(.controls-left):not(.controls-right) .ap-foot .ap-btn, body:not(.controls-top):not(.controls-left):not(.controls-right) #approval.with-always .ap-btn { flex: none; min-width: 0; padding: 13px 8px; overflow-wrap: anywhere; }
+}
 
 /* ---------- night ---------- */
 #night { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; color: #4a3a33; }
@@ -2925,7 +2955,7 @@ body[data-theme="white"] {
   color-scheme: light;
 }
 body[data-theme="white"] :is(#dots.pagebar, #dots.paused, .sub-back, #overview, .ov-tile, #ptitle, #wake .note,
-  #navCard, #navChip, .toast, .p-sheet, .ap-card, .session-panel, .session-panel-head, .ap-detail, .ap-custom input) {
+  #navCard, #navChip, .toast, .p-sheet, .ap-card, .session-panel, .session-panel-head, .ap-detail, .ap-custom textarea) {
   background: var(--bg);
 }
 body[data-theme="white"] #dots i,

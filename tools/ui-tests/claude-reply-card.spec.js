@@ -73,8 +73,22 @@ test('a typed-answer question that is not a reply card keeps its old buttons', a
 
 // #1254: a reply card has a text field but no answer buttons, so Claude's message fills the card (not the 26% kept for
 // the question above a list of answers), opens in full, and the field and Done sit at the bottom.
+test('on a wide screen the reply is on the left, the text field and Done on the right', async ({ page }) => {
+  await page.setViewportSize({ width: 852, height: 393 });
+  await open(page);
+  const long = Array.from({ length: 40 }, (_, i) => `Line ${i + 1} of Claude's reply.`).join('\n');
+  await page.evaluate((c) => window.PhoneBoxDemo.ask(c), { ...REPLY_CARD, detail: long });
+  await expect(page.locator('#approval')).toBeVisible();
+  const box = async (sel) => page.locator(sel).boundingBox();
+  const [detail, input, done, inner] = [await box('#apDetail'), await box('#apCustomText'), await box('#apSkip'), await box('.ap-card')];
+  expect(detail.height).toBeGreaterThan(inner.height * 0.5);
+  expect(input.x).toBeGreaterThan(detail.x + detail.width);
+  expect(done.x).toBeGreaterThan(detail.x + detail.width);
+  expect(done.y + done.height).toBeLessThanOrEqual(inner.y + inner.height);
+});
+
 test('a long reply fills the card, with the text field and Done below it', async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.setViewportSize({ width: 768, height: 1024 });
   await open(page);
   const long = Array.from({ length: 40 }, (_, i) => `Line ${i + 1} of Claude's reply.`).join('\n');
   await page.evaluate((c) => window.PhoneBoxDemo.ask(c), { ...REPLY_CARD, detail: long });
