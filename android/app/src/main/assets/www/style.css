@@ -2668,6 +2668,12 @@ html.beat-3 .dc-mic.on { opacity: .7; }
 .w.ha-voice .dc-mic.processing { opacity: .72; }
 .w.ha-voice .dc-mic { width: min(84px, 80cqw, 80cqh); height: min(84px, 80cqw, 80cqh); }
 .w.ha-voice .dc-mic .ico { width: 45%; height: 45%; }
+/* the plain dictation card: microphone and language side by side, sized to the card so neither touches its edge */
+.w.dc:not(.keys) { container-type: size; overflow: hidden; }
+.dc-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex: none; max-width: 100%; }
+.w.dc:not(.keys) .dc-mic { width: min(84px, 55cqh); height: min(84px, 55cqh); }
+.w.dc:not(.keys) .dc-mic .ico { width: 45%; height: 45%; }
+.w.dc:not(.keys) .dc-note { max-height: 2.6em; overflow: hidden; }
 /* voice note to the inbox (Dictation widget, option "inbox"): microphone and language, the editable text, Save */
 .w.vn { display: flex; flex-direction: column; gap: 8px; padding: 10px; min-height: 0; }
 .vn-top { display: flex; align-items: center; justify-content: center; gap: 10px; flex: none; }
@@ -3255,3 +3261,16 @@ body[data-theme="white"] :is(.hm-chip.done b, .hm-column.hm-done .hm-column-name
 #browserPair button { margin-top: 8px; font: inherit; font-weight: 600; padding: 12px; border-radius: 10px; border: 0; background: #3b82f6; color: #fff; }
 #browserPair button:disabled { opacity: .6; }
 #browserPair .bp-status { min-height: 1.4em; margin: 4px 0 0; color: #f87171; }
+
+/* dictate to one Claude Code chat, at the top of its details */
+.chat-send { display: flex; flex-direction: column; gap: 8px; flex: none; margin: 4px 0 8px; }
+.cs-row { display: flex; gap: 8px; align-items: stretch; }
+.chat-send button { font: inherit; font-size: 15px; font-weight: 700; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--text); padding: 10px 14px; min-height: 46px; }
+.chat-send button[hidden] { display: none; }
+.chat-send button:disabled { opacity: .4; }
+.chat-send .cs-mic { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(217, 119, 87, .2); border-color: rgba(217, 119, 87, .6); }
+.chat-send .cs-mic .ico { width: 20px; height: 20px; }
+.chat-send .cs-mic.on { background: #ef4444; border-color: #ef4444; color: #fff; }
+.chat-send .cs-send { background: #22c55e; border-color: #22c55e; color: #052e14; min-width: 96px; }
+.cs-text { flex: 1; min-width: 0; height: 60px; resize: none; box-sizing: border-box; padding: 10px 12px; border-radius: 14px; background: #06080b; border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 15px; -webkit-user-select: text; user-select: text; }
+.cs-note { font-size: 13px; color: var(--muted); min-height: 1.2em; }

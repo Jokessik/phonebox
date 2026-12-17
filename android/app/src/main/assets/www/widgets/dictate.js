@@ -1,4 +1,4 @@
-import { API, PANEL_HEADERS, bridge, curPage, h, haptic, icon, pages, t, toast } from '../main.js';
+import { store, API, PANEL_HEADERS, bridge, curPage, h, haptic, icon, pages, t, toast } from '../main.js';
 import { W } from '../registry.js';
 import { dictationErrors, dictationSessions } from './dictation-session.js';
 import { createVoiceInbox } from './voice-inbox.js';
@@ -41,6 +41,29 @@ W.dictate = {
     // requests go out one after another, so a Backspace tapped right after Send reaches the agent after the text
     let queue = Promise.resolve();
     const post = (query) => (queue = queue.then(() => request(query)));
+
+    // the plain card: a button that steps through the phone's languages, unless the widget's option fixes one.
+    // The same choice as the reply card's, so it is made once
+    const fixed = String(o.language || '').trim();
+    const languages = () => {
+      const seen = new Set();
+      return (Array.isArray(window.__phoneboxLanguages) ? window.__phoneboxLanguages : []).map(String)
+        .filter((tag) => { const l = tag.split('-')[0].toLowerCase(); return l && !seen.has(l) && seen.add(l); });
+    };
+    const language = () => {
+      if (fixed) return fixed;
+      const all = languages(), kept = store.get('answerLanguage', '');
+      return all.includes(kept) ? kept : all[0] || '';
+    };
+    const lang = !keyboard && can && !fixed && languages().length > 1 ? h('button', 'vn-lang dc-lang') : null;
+    const paintLanguage = () => { lang.textContent = language().split('-')[0].toUpperCase(); };
+    if (lang) lang.onclick = () => {
+      const all = languages();
+      haptic();
+      if (session) { bridge.cancelListening(session); done(); say('w.dictate.tap'); }
+      store.set('answerLanguage', all[(all.indexOf(language()) + 1) % all.length]);
+      paintLanguage();
+    };
 
     if (keyboard) {
       box.classList.add('keys');
@@ -104,7 +127,8 @@ W.dictate = {
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', t('w.dictate.keys'));
       box.append(form, said, note, row);
-    } else box.append(mic, said, note);
+    } else box.append(h('div', 'dc-row', mic, lang), said, note);
+    if (lang) paintLanguage();
     const visible = () => !document.body.classList.contains('night') && pages[curPage] === page && !box.closest('.stack-item:not(.active)');
     let watch = 0;
     const done = (utteranceId = session) => {
@@ -170,7 +194,7 @@ W.dictate = {
       if (session) { bridge.stopListening(session); return; }
       if (!bridge.canListen()) { say('w.dictate.unavailable'); return; }
       // a session another widget runs is cancelled by the bridge, and that widget hears so through its own id
-      session = bridge.listen(String(o.language || '').trim(), o.offline === true) || 0;
+      session = bridge.listen(language(), o.offline === true) || 0;
       if (!session) return;
       dictationSessions.set(session, onSpeech);
       watch = setInterval(guard, 500);
