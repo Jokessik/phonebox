@@ -2668,6 +2668,18 @@ html.beat-3 .dc-mic.on { opacity: .7; }
 .w.ha-voice .dc-mic.processing { opacity: .72; }
 .w.ha-voice .dc-mic { width: min(84px, 80cqw, 80cqh); height: min(84px, 80cqw, 80cqh); }
 .w.ha-voice .dc-mic .ico { width: 45%; height: 45%; }
+/* voice note to the inbox (Dictation widget, option "inbox"): microphone and language, the editable text, Save */
+.w.vn { display: flex; flex-direction: column; gap: 8px; padding: 10px; min-height: 0; }
+.vn-top { display: flex; align-items: center; justify-content: center; gap: 10px; flex: none; }
+.vn-mic { width: 64px; height: 64px; }
+.vn-mic .ico { width: 30px; height: 30px; }
+.vn-mic[hidden], .vn-lang[hidden] { display: none; }
+.vn-lang { border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .06); color: var(--text); border-radius: 10px; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; min-width: 44px; }
+.vn-text { flex: 1; min-height: 0; width: 100%; resize: none; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04); color: var(--text); border-radius: 10px; font: inherit; font-size: 15px; line-height: 1.35; padding: 8px 10px; }
+.vn-bottom { display: flex; align-items: center; gap: 8px; flex: none; }
+.vn-note { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); text-align: start; }
+.vn-save { flex: none; border: none; border-radius: 10px; background: var(--accent, #60a5fa); color: #fff; font: inherit; font-weight: 700; padding: 9px 18px; }
+.vn-save:disabled { opacity: .4; }
 .w.ha-voice .dc-text { width: calc(100% - 20px); margin-inline: 10px; max-height: 28cqh; }
 .w.ha-voice .dc-note { max-height: 18cqh; overflow: hidden; }
 @container (max-height: 120px) {

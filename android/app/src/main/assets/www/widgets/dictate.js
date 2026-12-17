@@ -1,6 +1,7 @@
 import { API, PANEL_HEADERS, bridge, curPage, h, haptic, icon, pages, t, toast } from '../main.js';
 import { W } from '../registry.js';
 import { dictationErrors, dictationSessions } from './dictation-session.js';
+import { createVoiceInbox } from './voice-inbox.js';
 
 // ---------------------------------------------------------------- dictation
 // Tap the microphone, speak, and the text is typed into the app in front on the PC. The phone's own speech recognizer
@@ -25,6 +26,8 @@ const MODS = [['ctrl', 'Ctrl'], ['alt', 'Alt'], ['shift', 'Shift']];
 W.dictate = {
   needs: ['tick'],
   create(box, { o, page, w }) {
+    // "inbox": a voice note for the Second Brain instead of text typed on the computer (voice-inbox.js)
+    if (o.inbox === true) return createVoiceInbox(box, { o, page });
     box.classList.add('dc');
     const wq = 'widget=' + encodeURIComponent(`${page.id}/${w.id}`);
     const mic = h('button', 'dc-mic', icon('mic'));
