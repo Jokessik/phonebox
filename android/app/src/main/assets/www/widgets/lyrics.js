@@ -1,4 +1,4 @@
-import { D, api, h, haptic, icon, media, mediaPosMs, scrollBehavior, seekMedia, t } from '../main.js';
+import { D, api, h, haptic, icon, media, mediaPosMs, openSubPage, pages, scrollBehavior, seekMedia, t } from '../main.js';
 import { W } from '../registry.js';
 
 // ---------------------------------------------------------------- lyrics (LRCLIB, asked by the agent)
@@ -116,6 +116,15 @@ W.lyrics = {
       api('/media/seek?ms=' + ms, 'POST').catch(() => {});
       follow(true);
     };
+    // with a "tapPage" (the id of a sub page), a tap anywhere on the widget opens that page, for lyrics in full size; the
+    // lines there are tapped to move the song. Without that page the widget works as usual.
+    const opensPage = () => !!o.tapPage && page.id !== o.tapPage && pages.some((p) => p.id === o.tapPage);
+    box.addEventListener('click', (e) => {
+      if (!opensPage()) return;
+      e.stopPropagation();
+      haptic();
+      openSubPage(o.tapPage);
+    }, true);
     list.addEventListener('click', (e) => seekTo(e.target.closest('.ly-line')));
     // a keyboard reaches the lines too: each is a button while the player can be moved
     list.addEventListener('keydown', (e) => {
