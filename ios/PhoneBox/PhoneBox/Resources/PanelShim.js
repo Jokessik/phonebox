@@ -119,6 +119,14 @@
         if (bridgeAllowed(key) && typeof id === 'string') nativeMessage('selectPc', { id: id });
       },
       trackpad: trackpad,
+      // Played by PanelHaptics.swift. Patterns are Android's: milliseconds off, on, off, on.
+      haptic: function (key) { if (bridgeAllowed(key)) nativeMessage('haptic'); },
+      buzz: function (key, pattern) {
+        if (bridgeAllowed(key)) nativeMessage('buzz', { pattern: String(pattern), strength: 100 });
+      },
+      buzzAtStrength: function (key, pattern, strength) {
+        if (bridgeAllowed(key)) nativeMessage('buzz', { pattern: String(pattern), strength: Number(strength) || 100 });
+      },
       // Kept current by PhoneBattery.swift: level and plugged only (iOS has no temperature or charger type).
       battery: function (key) {
         return bridgeAllowed(key) && bridgeState.battery ? JSON.stringify(bridgeState.battery) : '{}';

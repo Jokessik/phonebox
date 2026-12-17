@@ -27,17 +27,36 @@ final class PanelNativeBridge: NSObject, WKScriptMessageHandlerWithReply {
     ) {
         guard message.frameInfo.isMainFrame,
               let body = message.body as? [String: Any],
-              body["key"] as? String == bridgeKey,
-              body["method"] as? String == "selectPc",
-              let id = body["id"] as? String,
-              computerIDs.contains(id) else {
+              body["key"] as? String == bridgeKey else {
             replyHandler(["ok": false], nil)
             return
         }
 
-        DispatchQueue.main.async { [onSelect] in
-            onSelect(id)
-            replyHandler(["ok": true], nil)
+        switch body["method"] as? String {
+        case "selectPc":
+            guard let id = body["id"] as? String, computerIDs.contains(id) else { break }
+            DispatchQueue.main.async { [onSelect] in
+                onSelect(id)
+                replyHandler(["ok": true], nil)
+            }
+            return
+        case "haptic":
+            DispatchQueue.main.async {
+                PanelHaptics.shared.tap()
+                replyHandler(["ok": true], nil)
+            }
+            return
+        case "buzz":
+            guard let pattern = body["pattern"] as? String, pattern.count <= 200 else { break }
+            let strength = (body["strength"] as? NSNumber)?.doubleValue ?? 100
+            DispatchQueue.main.async {
+                PanelHaptics.shared.buzz(pattern, strength: strength)
+                replyHandler(["ok": true], nil)
+            }
+            return
+        default:
+            break
         }
+        replyHandler(["ok": false], nil)
     }
 }
