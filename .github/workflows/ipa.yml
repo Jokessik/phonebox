@@ -1,12 +1,18 @@
 name: ipa
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Which GitHub Mac to build on
+        type: choice
+        options: [macos-15, macos-26]
+        default: macos-15
 permissions:
   contents: read
 jobs:
   ipa:
     name: Unsigned iPhone build
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
